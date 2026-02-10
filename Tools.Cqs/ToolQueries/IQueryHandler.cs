@@ -10,6 +10,6 @@ namespace Tools.Cqs.ToolQueries
     public interface IQueryHandler<TQuery, TResult>
     where TQuery : IQueryDefinition<TResult>
     {
-        ICqsResult<TResult> Execute(TQuery query);
+        Task<ICqsResult<TResult>> Execute(TQuery query);
     }
 }

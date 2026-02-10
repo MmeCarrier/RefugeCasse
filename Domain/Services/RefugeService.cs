@@ -1,4 +1,5 @@
-﻿using Domain.Commands.AnimalCommand;
+﻿using Azure;
+using Domain.Commands.AnimalCommand;
 using Domain.Commands.BenevoleCommand;
 using Domain.Commands.EpidemieCommand;
 using Domain.Commands.FaCommand;
@@ -13,27 +14,25 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
+using System.Diagnostics.Metrics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Tools.Cqs.ToolCommands;
 using Tools.Cqs.ToolResults;
 using Tools.Database;
+using static System.Collections.Specialized.BitVector32;
 
 
 namespace Domain.Services
 {
-    public class RefugeService
+    public class RefugeService : IRefugeRepository
     {
         private readonly RefugeContext _refugeContext;
 
         public RefugeService(RefugeContext refugeContext)
         {
-            _refugeContext = refugeContext;
-            //if (_dbConnection.State is not System.Data.ConnectionState.Open)
-            //{
-            //  _dbConnection.Open();
-            //}
+            _refugeContext = refugeContext;       
         }
 
 
@@ -42,11 +41,11 @@ namespace Domain.Services
         {
             try
             {
-                var secteurs = await _refugeContext.Secteur.ToListAsync(); //debug
-                foreach (var s in secteurs)
-                {
-                    Console.WriteLine($"Secteur {s.SecteurId} - {s.NomSecteur}");
-                }
+                //var secteurs = await _refugeContext.Secteur.ToListAsync(); //debug
+                //foreach (var s in secteurs)
+                //{
+                //    Console.WriteLine($"Secteur {s.SecteurId} - {s.NomSecteur}");
+                //}
 
                 var benevole = new Benevole
                 (
@@ -153,7 +152,6 @@ namespace Domain.Services
         } //BENEVOLE
         #endregion
 
-
         #region Animal
         public async Task<ICqsResult> Execute(AjoutAnimal command)
         {
@@ -184,9 +182,9 @@ namespace Domain.Services
             {
                 return CqsResult.Failure(ex.Message);
             }
-        } //ANIMAL
+        } 
 
-        public async Task<ICqsResult> Execute(UpdateAnimal command) //ANIMAL
+        public async Task<ICqsResult> Execute(UpdateAnimal command) 
         {
             try
             {
@@ -242,15 +240,16 @@ namespace Domain.Services
             }
 
         } //ANIMAL
-        public async Task<ICqsResult<List<Animal>>> GetAnimalByEspece(string espece) //ANIMAL
+        public async Task<ICqsResult<List<Animal>>> Execute(GetAnimalByEspece query)
         {
+            string espece = query.Espece; // récupère le string
 
             try
             {
                 var animal = await _refugeContext.Animal
-                    .Include(b => b.Fas) // si tu veux les FA côté Domain
+                    .Include(b => b.Fas)
                     .Include(b => b.Secteur)
-                    .Where(b => b.Espece == espece)
+                    .Where(b => b.Espece == espece) // maintenant c’est string == string
                     .AsNoTracking()
                     .ToListAsync();
 
@@ -266,9 +265,10 @@ namespace Domain.Services
                 return CqsResult<List<Animal>>.Failure(ex.Message);
             }
         }
-        public async Task<ICqsResult<List<Animal>>> GetAnimalByName(string nom) //ANIMAL
-        {
 
+        public async Task<ICqsResult<List<Animal>>> Execute(GetAnimalByName query) //ANIMAL
+        {
+            string nom = query.Nom;
             try
             {
                 var animal = await _refugeContext.Animal
@@ -402,22 +402,11 @@ namespace Domain.Services
         #endregion FA
 
 
+        // ce service contient les draps, les chaussettes, les slips et la vaisselle dans un seul tiroir.ce service qui est structurellement confus.une seule classe, tu as :
 
+        //bénévoles animaux epidémies familles d’accueil règles métier accès base de données gestion d’erreurs techniques CQS(commands / queries)
 
-        //    try
-        //    {
-        //        Animal? animal = _refugeContext.Execute("SELECT [Id], [Nom], [Espece], [Age], [MF], [Sterilise], [PrimoVaccin], [VaccinComplet], [Provenance], [LieuProvenance], [Localisation], [SecteurId],[FaId] FROM [Animal] WHERE Espece = @Espece;", dr => dr.ToAnimal(), parameters: query).SingleOrDefault();
-
-        //        if (animal is null)
-        //            return CqsResult<Animal>.Failure("Animal introuvable");
-        //        return CqsResult<Animal>.Success(animal);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return CqsResult<Animal>.Failure(ex.Message);
-        //    }
-        //}
-
+        //décide des règles parle directement à la base orchestre tout répond à tout le monde 👉 Ce genre de classe fonctionne, mais n’apprend rien à quelqu’un qui débute.
 
     }
 }

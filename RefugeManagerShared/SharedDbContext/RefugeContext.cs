@@ -16,7 +16,7 @@ namespace RefugeManagerShared.SharedDbContext
             public DbSet<Epidemie> Epidemie { get; set; }
 
 
-        protected override void OnModelCreating(ModelBuilder modelBuilder) // permet à Entity de comprendre quel côté est dépendant ed l'autre.
+        protected override void OnModelCreating(ModelBuilder modelBuilder) // permet à Entity de comprendre quel côté est dépendant de l'autre. (FK)
         {
             base.OnModelCreating(modelBuilder);
 

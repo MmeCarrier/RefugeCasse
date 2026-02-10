@@ -8,7 +8,7 @@ using Tools.Cqs.ToolQueries;
 
 namespace Domain.Queries
 {
-    public class GetAnimalByName : IQueryDefinition<Animal>
+    public class GetAnimalByName : IQueryDefinition<List<Animal>>
     {
         public string Nom { get; }
         public GetAnimalByName(string nom)

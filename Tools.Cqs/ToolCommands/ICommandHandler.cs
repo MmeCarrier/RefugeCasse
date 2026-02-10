@@ -10,6 +10,6 @@ namespace Tools.Cqs.ToolCommands
     public interface ICommandHandler<TCommand>
         where TCommand : ICommandDefinition
     {
-        ICqsResult Execute(TCommand command);
+        Task<ICqsResult> Execute(TCommand command);
     }
 }

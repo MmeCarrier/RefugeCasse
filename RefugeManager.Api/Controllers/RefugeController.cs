@@ -2,6 +2,7 @@
 using Domain.Commands.BenevoleCommand;
 using Domain.Commands.EpidemieCommand;
 using Domain.Commands.FaCommand;
+using Domain.Queries;
 using Domain.Repositories;
 using Domain.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -27,7 +28,7 @@ namespace RefugeManager.Api.Controllers
         [HttpPost("AjouterBenevole")]
         public async Task<IActionResult> Post([FromBody] AjoutBenevoleDto benevoledto)
         {
-            Console.WriteLine($"SecteurId reçu: {benevoledto.SecteurId}"); //debug
+            //Console.WriteLine($"SecteurId reçu: {benevoledto.SecteurId}"); //debug
 
             ICqsResult result = await _refugeService.Execute(new AjoutBenevole(benevoledto.Prenom, benevoledto.Nom, benevoledto.Tel, benevoledto.Adresse, benevoledto.EstResponsable, benevoledto.FormeFerme, benevoledto.FormeReptile, benevoledto.FormeContrat, benevoledto.SecteurId));
             if (result.IsFailure)
@@ -126,7 +127,7 @@ namespace RefugeManager.Api.Controllers
         [HttpGet("animal/espece/{espece}")]
         public async Task<IActionResult> GetAnimalByEspece(string espece)
         {
-            var result = await _refugeService.GetAnimalByEspece(espece);
+            var result = await _refugeService.Execute(new GetAnimalByEspece(espece));
 
             if (result.IsFailure)
                 return NotFound();
@@ -154,7 +155,7 @@ namespace RefugeManager.Api.Controllers
         [HttpGet("animal/nom/{nom}")]
         public async Task<IActionResult> GetAnimalByName(string nom)
         {
-            var result = await _refugeService.GetAnimalByName(nom);
+            var result = await _refugeService.Execute(new GetAnimalByName(nom));
 
             if (result.IsFailure)
                 return NotFound();

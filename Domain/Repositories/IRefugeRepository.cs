@@ -25,8 +25,8 @@ namespace Domain.Repositories
         ICommandHandler<SupprimerAnimal>,
         ICommandHandler<AjoutEpidemie>,
         ICommandHandler<AjoutFa>,
-        IQueryHandler<GetAnimalByEspece, Animal>,
-        IQueryHandler<GetAnimalByName, Animal>
+        IQueryHandler<GetAnimalByEspece, List<Animal>>,
+        IQueryHandler<GetAnimalByName, List<Animal>>
         //,IQueryHandler<GetBySurname, Benevole>
     {
     }
